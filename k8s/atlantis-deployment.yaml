@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: atlantis
+  namespace: atlantis
+labels:
+  app: atlantis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: atlantis
+  template:
+    metadata:
+      labels:
+        app: atlantis
+    spec:
+      containers:
+      - name: atlantis
+        image: ghcr.io/runatlantis/atlantis:v0.28.2
+        args:
+          - "server"
+          - "--repo-allowlist=$(ATLANTIS_REPO_ALLOWLIST)"
+          - "--gh-user=$(ATLANTIS_GH_USER)"
+          - "--gh-token=$(ATLANTIS_GH_TOKEN)"
+          - "--gh-webhook-secret=$(ATLANTIS_GH_WEBHOOK_SECRET)"
+          - "--automerge=false"
+          - "--log-level=info"
+        envFrom:
+          - secretRef:
+              name: atlantis-env
+        ports:
+          - name: http
+            containerPort: 4141
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 20

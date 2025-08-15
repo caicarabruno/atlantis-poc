@@ -1,0 +1,20 @@
+version: 3
+
+workflows:
+  default-lite:
+    plan:
+      steps:
+        - init -input=false
+        - plan -input=false -no-color -out $PLANFILE
+    apply:
+      steps:
+        - apply -input=false -auto-approve -no-color
+
+projects:
+  - name: dev
+    dir: infra/envs/dev
+    workspace: default
+    autoplan:
+      when_modified: ["*.tf", "infra/envs/dev/**.tf"]
+      enabled: true
+    workflow: default-lite
